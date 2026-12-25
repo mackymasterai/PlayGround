@@ -90,44 +90,48 @@ for(const side of [-1,1]){const tube=mesh(new THREE.CapsuleGeometry(.27,3.4,5,12
 box(1.7,.16,1.1,mats.dark,boat,0,.56,-.55);box(.45,.55,.45,mats.boatAccent,boat,0,.48,.8);
 const motor=box(.48,.9,.48,mat(0x35464b),boat,0,-.2,2);motor.rotation.x=.1;
 const oarMat=mat(0x725d45);for(const side of [-1,1]){const oar=box(.08,.06,2.5,oarMat,boat,side*1.4,.7,-.2);oar.rotation.y=side*.65;}
-// Proportioned freediver with layered neoprene, buoyancy gear and recognizable face equipment.
+// Realistic articulated freediver: broad shoulders, tapered torso, long limbs, and detailed face gear.
 const diver=group(scene,0,-.35,4);
-const suitDetail=mat(0x38545a,.62),seam=mat(0x9ba99a,.72),skin=mat(0xb98061,.78),finRubber=mat(0xe9864e,.46);
-const torso=mesh(new THREE.CapsuleGeometry(.34,.78,7,12),mats.diverSuit,diver,0,0,0);torso.rotation.x=Math.PI/2;
-// Chest/shoulder panels and reinforced hip section.
-sphere(0,.02,-.12,.37,.24,.48,suitDetail,diver);
-sphere(0,-.01,.42,.31,.22,.23,mats.rubber,diver);
-sphere(0,.16,-.4,.3,.3,.28,mats.orange,diver);
-const head=sphere(0,.25,-.78,.235,.255,.245,skin,diver);
-// Mask skirt, broad single lens, bridge and adjustable side straps.
-const mask=sphere(0,.27,-.965,.275,.17,.105,mats.rubber,diver);
-const glass=sphere(0,.29,-1.045,.218,.112,.035,mats.glass,diver);
-box(.025,.22,.035,mats.rubber,diver,-.277,.27,-.92);box(.025,.22,.035,mats.rubber,diver,.277,.27,-.92);
-const regulator=mesh(new THREE.CylinderGeometry(.07,.07,.12,10),mat(0x293b3d,.4),diver,0,.23,-1.02);regulator.rotation.x=Math.PI/2;
-const tank=mesh(new THREE.CylinderGeometry(.15,.15,.82,12),mat(0xb7c6b7,.42,{metalness:.28}),diver,-.39,-.02,.2);tank.rotation.x=Math.PI/2;
-for(const z of [-.08,.3]){const band=mesh(new THREE.CylinderGeometry(.158,.158,.045,12),mat(0x5a6460,.5,{metalness:.45}),diver,-.39,-.02,z);band.rotation.x=Math.PI/2;}
-const valve=mesh(new THREE.CylinderGeometry(.075,.075,.16,8),mat(0xb59b63,.4,{metalness:.5}),diver,-.39,-.02,-.29);valve.rotation.x=Math.PI/2;
-const hose=mesh(new THREE.TorusGeometry(.17,.025,6,16,Math.PI),mats.rubber,diver,.32,.13,-.48);hose.rotation.set(Math.PI/2,0,.2);
-const snorkel=mesh(new THREE.CylinderGeometry(.035,.035,.48,8),mats.orange,diver,.25,.53,-.82);snorkel.rotation.z=-.12;
-const snorkelTop=mesh(new THREE.CylinderGeometry(.05,.035,.11,8),mats.orange,diver,.23,.78,-.82);snorkelTop.rotation.z=-.12;
+const suitDetail=mat(0x38545a,.62),seam=mat(0x8d9d98,.72),skin=mat(0xb97f61,.58,{roughness:.68}),finRubber=mat(0xe9864e,.46);
+const pelvis=mesh(new THREE.CapsuleGeometry(.29,.34,8,16),mats.diverSuit,diver,0,-.18,.27);pelvis.rotation.x=Math.PI/2;pelvis.scale.set(1.12,.82,1);
+const chest=mesh(new THREE.SphereGeometry(.46,20,14),mats.diverSuit,diver,0,.06,-.12);chest.scale.set(1.15,.68,.78);
+const waist=mesh(new THREE.CylinderGeometry(.27,.34,.35,16),suitDetail,diver,0,-.12,.03);waist.scale.set(1,1,.8);
+sphere(0,-.01,.42,.31,.22,.23,mats.rubber,diver);sphere(0,.16,-.4,.3,.3,.28,mats.orange,diver);
+box(.018,.62,.018,seam,diver,0,-.04,-.36);box(.56,.045,.13,seam,diver,0,.18,-.38);box(.38,.025,.16,suitDetail,diver,0,-.29,.16);
+for(const side of [-1,1]){box(.08,.45,.025,seam,diver,side*.2,.03,-.43);const shoulderPad=sphere(side*.38,.16,-.28,.22,.18,.22,suitDetail,diver);shoulderPad.rotation.z=side*.15;}
+const neck=mesh(new THREE.CylinderGeometry(.09,.11,.16,12),skin,diver,0,.39,-.56);neck.rotation.x=.08;
+const head=sphere(0,.62,-.72,.19,.24,.205,skin,diver);head.rotation.x=.08;
+sphere(-.19,.61,-.71,.035,.055,.055,skin,diver);sphere(.19,.61,-.71,.035,.055,.055,skin,diver);
+const nose=mesh(new THREE.ConeGeometry(.028,.06,8),skin,diver,0,.61,-.91);nose.rotation.x=-Math.PI/2;
+const lips=mesh(new THREE.CapsuleGeometry(.025,.09,4,8),mat(0x915e52,.55),diver,0,.49,-.84);lips.rotation.z=Math.PI/2;lips.scale.set(.65,.65,1);
+const mask=sphere(0,.64,-.94,.235,.155,.095,mats.rubber,diver);mask.rotation.x=.06;
+const glass=sphere(0,.65,-1.035,.192,.098,.028,mats.glass,diver);
+box(.022,.22,.035,mats.rubber,diver,-.224,.63,-.91);box(.022,.22,.035,mats.rubber,diver,.224,.63,-.91);
+box(.17,.025,.028,mat(0x17333a,.35,{metalness:.15}),diver,0,.64,-1.07);
+const regulator=mesh(new THREE.CylinderGeometry(.055,.055,.12,12),mat(0x293b3d,.35,{metalness:.3}),diver,0,.49,-1.02);regulator.rotation.x=Math.PI/2;
+box(.08,.035,.12,mats.rubber,diver,0,.47,-.91);
+const tank=mesh(new THREE.CapsuleGeometry(.16,.68,8,16),mat(0xaebdb5,.38,{metalness:.35}),diver,-.38,.02,.38);tank.rotation.x=Math.PI/2;
+for(const z of [.14,.64]){const band=mesh(new THREE.CylinderGeometry(.168,.168,.045,16),mat(0x53615e,.48,{metalness:.45}),diver,-.38,.02,z);band.rotation.x=Math.PI/2;}
+const valve=mesh(new THREE.CylinderGeometry(.065,.065,.18,10),mat(0xb59b63,.35,{metalness:.5}),diver,-.38,.02,-.05);valve.rotation.x=Math.PI/2;
+const hose=mesh(new THREE.TorusGeometry(.22,.018,6,24,Math.PI),mats.rubber,diver,.28,.14,-.42);hose.rotation.set(Math.PI/2,0,.35);
+const snorkel=mesh(new THREE.CylinderGeometry(.026,.026,.46,10),mats.orange,diver,.16,.86,-.82);snorkel.rotation.z=-.18;
+const snorkelTop=mesh(new THREE.CylinderGeometry(.04,.026,.09,10),mats.orange,diver,.13,1.08,-.82);snorkelTop.rotation.z=-.18;
 const arms=[],legs=[],fins=[];
-const finShape=new THREE.Shape();finShape.moveTo(-.13,0);finShape.lineTo(.13,0);finShape.lineTo(.21,.95);finShape.lineTo(.12,1.28);finShape.lineTo(-.12,1.28);finShape.lineTo(-.2,.95);finShape.closePath();
+const finShape=new THREE.Shape();finShape.moveTo(-.13,0);finShape.lineTo(.13,0);finShape.lineTo(.25,.92);finShape.lineTo(.15,1.34);finShape.lineTo(-.15,1.34);finShape.lineTo(-.25,.92);finShape.closePath();
 for(const side of [-1,1]){
- const shoulder=sphere(side*.31,.13,-.36,.17,.17,.2,suitDetail,diver);
- const upper=mesh(new THREE.CapsuleGeometry(.105,.36,5,8),mats.diverSuit,diver,side*.4,.01,-.28);upper.rotation.x=Math.PI/2;upper.rotation.z=side*.16;
- const fore=mesh(new THREE.CapsuleGeometry(.085,.34,5,8),suitDetail,diver,side*.42,-.015,-.67);fore.rotation.x=Math.PI/2;fore.rotation.z=side*.08;
- const glove=sphere(side*.42,-.015,-.91,.105,.09,.12,mats.rubber,diver);
- box(.22,.035,.12,mats.orange,diver,side*.4,.01,-.49);
- arms.push({upper,fore,side});
- const thigh=mesh(new THREE.CapsuleGeometry(.14,.42,5,9),mats.diverSuit,diver,side*.17,-.1,.49);thigh.rotation.x=Math.PI/2;
- const calf=mesh(new THREE.CapsuleGeometry(.105,.42,5,9),suitDetail,diver,side*.17,-.1,.94);calf.rotation.x=Math.PI/2;
- const ankle=sphere(side*.17,-.1,1.17,.12,.11,.14,mats.rubber,diver);
- const fin=mesh(new THREE.ShapeGeometry(finShape),finRubber,diver,side*.17,-.14,1.22);
- fin.rotation.x=Math.PI/2;fin.scale.set(.9,1,.22);
- box(.31,.055,.2,mats.rubber,diver,side*.17,-.15,1.31);
- legs.push({thigh,calf,side});fins.push(fin);
+ const upper=mesh(new THREE.CapsuleGeometry(.105,.38,7,10),mats.diverSuit,diver,side*.48,-.02,-.48);upper.rotation.x=Math.PI/2;upper.rotation.z=side*.38;
+ sphere(side*.38,.12,-.28,.19,.19,.21,suitDetail,diver);sphere(side*.54,-.03,-.7,.115,.115,.115,suitDetail,diver);
+ const fore=mesh(new THREE.CapsuleGeometry(.082,.34,7,10),suitDetail,diver,side*.53,-.02,-.98);fore.rotation.x=Math.PI/2;fore.rotation.z=side*.12;
+ sphere(side*.53,-.02,-1.23,.105,.09,.13,mats.rubber,diver);for(let n=-1;n<=1;n++)box(.018,.08,.035,mats.rubber,diver,side*.53+n*.032,-.02,-1.31);
+ box(.22,.035,.12,mats.orange,diver,side*.48,-.01,-.67);arms.push({upper,fore,side});
+ const thigh=mesh(new THREE.CapsuleGeometry(.145,.46,7,12),mats.diverSuit,diver,side*.19,-.14,.73);thigh.rotation.x=Math.PI/2;
+ sphere(side*.19,-.13,.97,.14,.13,.15,suitDetail,diver);
+ const calf=mesh(new THREE.CapsuleGeometry(.105,.44,7,10),suitDetail,diver,side*.19,-.13,1.38);calf.rotation.x=Math.PI/2;
+ sphere(side*.19,-.13,1.64,.115,.105,.13,mats.rubber,diver);
+ const fin=mesh(new THREE.ShapeGeometry(finShape),finRubber,diver,side*.19,-.16,1.68);fin.rotation.x=Math.PI/2;fin.scale.set(.95,1,.24);
+ box(.31,.055,.2,mats.rubber,diver,side*.19,-.15,1.72);legs.push({thigh,calf,side});fins.push(fin);
 }
-const gun=group(diver,0,.04,-1.1);box(.13,.13,1.12,mat(0x263b3c),gun,0,0,-.28);box(.28,.12,.22,mat(0xb78d50),gun,0,-.03,.03);const muzzle=mesh(new THREE.CylinderGeometry(.075,.075,.16,8),mats.rubber,gun,0,0,-.88);muzzle.rotation.x=Math.PI/2;const spearLine=mesh(new THREE.CylinderGeometry(.012,.012,1,5),mat(0xc7e3d5),gun,0,0,-.9);spearLine.rotation.x=Math.PI/2;
+const gun=group(diver,0,-.02,-1.38);box(.13,.13,1.38,mat(0x263b3c,.42,{metalness:.25}),gun,0,0,-.28);box(.28,.12,.22,mat(0xb78d50,.42,{metalness:.25}),gun,0,-.03,.03);const muzzle=mesh(new THREE.CylinderGeometry(.075,.075,.16,10),mats.rubber,gun,0,0,-.88);muzzle.rotation.x=Math.PI/2;const spearLine=mesh(new THREE.CylinderGeometry(.012,.012,1.12,5),mat(0xc7e3d5),gun,0,0,-.9);spearLine.rotation.x=Math.PI/2;
 
 const species=[
  {name:'YELLOWTAIL',color:0xb9a958,belly:0xd7c99b,scale:.73,speed:1.25,value:36,depth:8,weight:1.2},
