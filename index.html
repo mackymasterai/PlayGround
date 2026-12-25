@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#03161f" />
+  <meta name="description" content="Silent Tide — a realistic 3D freedive spearfishing game with a gear shop, eight fish species and a reef shark. Built to run on low-end devices." />
+  <title>Silent Tide — 3D Freedive Spearfishing</title>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Silent Tide 3D underwater world"></canvas>
+  <div id="lens" aria-hidden="true"></div>
+  <div id="o2Vignette" aria-hidden="true"></div>
+  <div id="damageFlash" aria-hidden="true"></div>
+
+  <!-- Loading -->
+  <div id="loading">
+    <div class="loading-inner">
+      <div class="brand-mark big">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 28c6-9 13-9 19 0s13 9 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M24 7v23M17 13l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="loading-brand">SILENT TIDE</p>
+      <p class="loading-text" id="loadingText">Descending to the reef…</p>
+      <div class="loading-bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menu" class="screen hidden">
+    <header class="menu-top">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 28c6-9 13-9 19 0s13 9 19 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M24 7v23M17 13l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-text"><strong>SILENT TIDE</strong><span>FREEDIVE SPEARFISHING</span></div>
+      </div>
+      <div class="menu-top-actions">
+        <span id="qualityBadge" class="badge">AUTO · MEDIUM</span>
+        <button id="menuMuteBtn" class="icon-btn" type="button" aria-label="Mute sound">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="menu-hero">
+      <section class="hero-copy">
+        <p class="eyebrow"><span></span>AN UNDERWATER SPEARFISHING EXPEDITION</p>
+        <h1 class="title" aria-label="Silent Tide">
+          <span class="solid">SILENT</span>
+          <span class="gradient">TIDE</span>
+        </h1>
+        <p class="lede">Hold your breath. Read the reef. Land the shot before the sharks catch the scent.</p>
+        <div class="menu-chips">
+          <span>8 SPECIES</span>
+          <span>REEF SHARK</span>
+          <span>GEAR SHOP</span>
+          <span>LOW-END READY</span>
+        </div>
+        <div class="menu-cta">
+          <button id="playBtn" class="btn btn-primary btn-xl" type="button">
+            <span>Play Now</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="shopBtn" class="btn btn-ghost" type="button">Gear Shop</button>
+          <button id="howBtn" class="btn btn-ghost" type="button">How to Play</button>
+          <button id="menuSettingsBtn" class="btn btn-ghost btn-icon-only" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14.1 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="menu-meta">
+          <span>PERSONAL BEST <b id="menuBest">—</b></span>
+          <span>PEARLS <b id="menuPearls">0</b></span>
+          <span>EQUIPPED <b id="menuGun">Reef Runner</b></span>
+        </div>
+      </section>
+
+      <aside class="dive-brief" aria-label="Dive brief">
+        <p class="card-kicker">DIVE BRIEF · SITE 07</p>
+        <h3>Coral Garden</h3>
+        <ul>
+          <li><span>01</span><div><b>2:00 dive window</b><small>Score 600 points before the clock runs dry.</small></div></li>
+          <li><span>02</span><div><b>Surface to breathe</b><small>Swim up past the surface marker to refill O₂.</small></div></li>
+          <li><span>03</span><div><b>Blood wakes the shark</b><small>Every catch draws it closer. Deter it with a spear or kick away.</small></div></li>
+          <li><span>04</span><div><b>Upgrade your gun</b><small>Spend pearls in the Gear Shop on power and speed.</small></div></li>
+        </ul>
+        <div class="brief-foot">
+          <span class="pulse-dot"></span>
+          <span>A real freediver. A wetsuit and low-volume black mask. One spear. No tanks.</span>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="menu-bottom">
+      <div class="control-chips">
+        <span><kbd>W A S D</kbd> swim</span>
+        <span><kbd>Mouse</kbd> look</span>
+        <span><kbd>RMB</kbd> aim</span>
+        <span><kbd>LMB</kbd> fire</span>
+        <span><kbd>Space</kbd> rise</span>
+        <span><kbd>Shift</kbd> kick</span>
+      </div>
+      <div class="site-stamp">48°22′N · 12 M VIS · 24°C</div>
+    </footer>
+  </div>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-score">
+        <span class="label">SCORE</span>
+        <div class="score-row"><b id="scoreVal">0</b><span class="score-target">/ <em id="targetVal">600</em></span></div>
+        <div class="score-bar"><i id="scoreFill"></i></div>
+        <div id="comboChip" class="combo-chip">STREAK <b>×1</b></div>
+      </div>
+      <div class="hud-timer">
+        <span class="label">DIVE TIME</span>
+        <b id="timerVal">2:00</b>
+        <div id="surfaceTag" class="surface-tag">O₂ RECHARGING</div>
+      </div>
+      <div class="hud-actions">
+        <button id="viewBtn" class="icon-btn" type="button" aria-label="Toggle camera view" title="Toggle view (V)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+        </button>
+        <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="sharkAlert" class="shark-alert" aria-live="polite">
+      <svg id="sharkArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 16-7-4-7 4 7-16z" fill="currentColor"/></svg>
+      <span><b>REEF SHARK</b><em id="sharkDist">—</em></span>
+      <small id="sharkMsg">KEEP MOVING</small>
+    </div>
+
+    <div id="announce" class="announce"></div>
+    <div id="feed" class="feed" aria-live="polite"></div>
+
+    <div class="vitals">
+      <div class="depth-row">
+        <div><span class="label">DEPTH</span><b><span id="depthVal">0.0</span><small>m</small></b></div>
+        <div class="o2-read"><span class="label">OXYGEN</span><b><span id="o2Val">100</span><small>%</small></b></div>
+      </div>
+      <div class="o2-track"><i id="o2Fill"></i></div>
+      <div class="vital-foot"><span id="o2Note">SURFACE TO BREATHE</span><span id="weaponMini">SPEAR · READY</span></div>
+    </div>
+
+    <div id="weaponChip" class="weapon-chip">
+      <div class="weapon-icon">
+        <svg viewBox="0 0 64 24" aria-hidden="true"><path d="M2 15h8l5-5h14v7H15l-5 4H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 13h29M58 13l4 2-4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 14v7M36 14v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <div class="weapon-info">
+        <span class="label" id="weaponName">REEF RUNNER</span>
+        <b id="weaponState">SPEAR READY</b>
+        <div class="reload-track"><i id="reloadFill"></i></div>
+      </div>
+    </div>
+
+    <div id="crosshair" class="crosshair" aria-hidden="true">
+      <i class="tick t"></i><i class="tick r"></i><i class="tick b"></i><i class="tick l"></i><i class="dot"></i>
+      <div id="hitmark" class="hitmark"></div>
+    </div>
+    <div id="surfacePrompt" class="surface-prompt">↑ SURFACE TO BREATHE</div>
+    <div id="objective" class="objective"><span>DIVE 01</span>Reach <b>600 pts</b> before time runs out</div>
+    <div id="desktopHint" class="desktop-hint"><kbd>RMB</kbd> aim <span>·</span> <kbd>LMB</kbd> fire <span>·</span> <kbd>Shift</kbd> kick <span>·</span> <kbd>V</kbd> view <span>·</span> <kbd>Esc</kbd> pause</div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" class="touch hidden" aria-hidden="true">
+    <div id="lookZone" class="look-zone"></div>
+    <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div><span class="joy-label">SWIM</span></div>
+    <button id="btnUp" class="touch-btn round" type="button" aria-label="Ascend"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>UP</span></button>
+    <button id="btnDown" class="touch-btn round" type="button" aria-label="Descend"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DOWN</span></button>
+    <button id="btnKick" class="touch-btn round small" type="button" aria-label="Kick boost">BOOST</button>
+    <button id="btnAim" class="touch-btn round small" type="button" aria-label="Aim">AIM</button>
+    <button id="btnFire" class="touch-btn fire" type="button" aria-label="Fire spear">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23l11-11 4 4L8 27zM17 10l6-6 5 5-6 6zM8 20l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>FIRE</span>
+    </button>
+  </div>
+
+  <!-- How to play -->
+  <div id="howModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="panel panel-wide">
+      <div class="panel-head">
+        <div><p class="card-kicker">FIELD MANUAL</p><h2 id="howTitle">How to Dive</h2></div>
+        <button class="icon-btn" type="button" data-close="howModal" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="how-grid">
+        <div class="how-card"><span class="how-ico">⌖</span><b>Swim &amp; Breathe</b><p><kbd>W A S D</kbd> swim where you look, <kbd>Space</kbd> rise, <kbd>C</kbd> sink and <kbd>Shift</kbd> kick for a burst. Oxygen drains underwater — break the surface to refill.</p></div>
+        <div class="how-card"><span class="how-ico">◎</span><b>Aim &amp; Fire</b><p>Hold <kbd>RMB</kbd> to steady your aim, then <kbd>LMB</kbd> to loose the spear. Hit the head for a 1.5× headshot. Each shot reloads automatically.</p></div>
+        <div class="how-card"><span class="how-ico">◈</span><b>Know Your Prey</b><p>Small fish drop fast. Arapaima and Goliath Grouper are armoured — bring a stronger gun or take the headshot. A wounded giant will stay close for a second shot.</p></div>
+        <div class="how-card danger"><span class="how-ico">▲</span><b>Shark Protocol</b><p>Blood draws the reef shark. If it lunges, boost away, break the surface or put a spear into it to deter it. A bite costs oxygen and score.</p></div>
+      </div>
+      <div class="species-guide">
+        <p class="card-kicker">CATCH LIST</p>
+        <div id="speciesGuide" class="species-list"></div>
+      </div>
+      <div class="panel-foot">
+        <span><kbd>V</kbd> switch third / first person view</span>
+        <span><kbd>C</kbd> descend</span>
+        <span><kbd>Esc</kbd> pause</span>
+        <button class="btn btn-primary btn-sm" type="button" data-close="howModal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gear shop -->
+  <div id="shopModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="panel panel-wide shop-panel">
+      <div class="panel-head">
+        <div><p class="card-kicker">ARMORY</p><h2 id="shopTitle">Gear Shop</h2></div>
+        <div class="shop-head-right">
+          <div class="wallet"><span class="pearl-ico"></span><div><small>PEARLS</small><b id="shopPearls">0</b></div></div>
+          <button class="icon-btn" type="button" data-close="shopModal" aria-label="Close">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="panel-sub">Every catch earns pearls. Upgrade your speargun for more <b>power</b> (damage) and <b>speed</b> (spear velocity &amp; reload).</p>
+      <div id="shopGrid" class="shop-grid"></div>
+      <div class="panel-foot">
+        <span>Pearls earned = score ÷ 5. Owned guns stay in your armory.</span>
+        <button class="btn btn-primary btn-sm" type="button" data-close="shopModal">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="panel panel-settings">
+      <div class="panel-head">
+        <div><p class="card-kicker">PREFERENCES</p><h2 id="settingsTitle">Settings</h2></div>
+        <button class="icon-btn" type="button" data-close="settingsModal" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="setting-row">
+        <div><b>Graphics quality</b><small>Lower quality = smoother play on older phones and laptops.</small></div>
+        <div class="segmented" id="qualitySegment">
+          <button type="button" data-quality="auto">Auto</button>
+          <button type="button" data-quality="low">Low</button>
+          <button type="button" data-quality="medium">Medium</button>
+          <button type="button" data-quality="high">High</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><b>Camera view</b><small>Third person shows your diver in full wetsuit and low-volume mask.</small></div>
+        <div class="segmented" id="viewSegment">
+          <button type="button" data-view="third">Third person</button>
+          <button type="button" data-view="first">First person</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><b>Look sensitivity</b><small><span id="sensVal">1.0</span>×</small></div>
+        <input id="sensRange" type="range" min="0.4" max="2.2" step="0.05" value="1" aria-label="Look sensitivity" />
+      </div>
+      <div class="setting-row">
+        <div><b>Invert vertical look</b><small>Flip mouse / touch pitch direction.</small></div>
+        <button id="invertToggle" class="toggle" type="button" role="switch" aria-checked="false"><i></i></button>
+      </div>
+      <div class="panel-foot">
+        <span>Settings save automatically on this device.</span>
+        <button class="btn btn-primary btn-sm" type="button" data-close="settingsModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pauseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="panel panel-compact">
+      <p class="card-kicker">DIVE ON HOLD</p>
+      <h2 id="pauseTitle">Paused</h2>
+      <p class="panel-sub">Take a breath. The reef will wait.</p>
+      <div class="pause-actions">
+        <button id="resumeBtn" class="btn btn-primary" type="button">Resume Dive</button>
+        <button id="restartBtn" class="btn btn-ghost-dark" type="button">Restart Dive</button>
+        <button id="pauseShopBtn" class="btn btn-ghost-dark" type="button">Gear Shop</button>
+        <button id="pauseSettingsBtn" class="btn btn-ghost-dark" type="button">Settings</button>
+        <button id="quitBtn" class="btn btn-text" type="button">Quit to Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="screen hidden">
+    <div class="results-card">
+      <div class="result-head">
+        <div>
+          <p class="card-kicker" id="resultKicker">DIVE COMPLETE</p>
+          <h2 id="resultTitle">The tide turns.</h2>
+          <p id="resultSub" class="result-sub">You surfaced with a full catch log.</p>
+        </div>
+        <div class="rank-badge"><span>RANK</span><b id="rankVal">A</b></div>
+      </div>
+      <div class="result-score">
+        <div><span class="label">FINAL SCORE</span><b id="finalScore">0</b></div>
+        <div class="result-score-side"><span class="label">TARGET 600</span><div class="score-bar big"><i id="resultScoreFill"></i></div><em id="newBest" class="new-best hidden">NEW PERSONAL BEST</em></div>
+      </div>
+      <div class="result-stats">
+        <div><span class="label">FISH LANDED</span><b id="statCatches">0</b></div>
+        <div><span class="label">ACCURACY</span><b id="statAccuracy">0%</b></div>
+        <div><span class="label">BEST STREAK</span><b id="statStreak">×1</b></div>
+        <div><span class="label">MAX DEPTH</span><b id="statDepth">0 m</b></div>
+        <div><span class="label">PEARLS EARNED</span><b id="statPearls">+0</b></div>
+        <div><span class="label">TOP CATCH</span><b id="statTop" class="small-val">—</b></div>
+      </div>
+      <div class="result-catch">
+        <span class="label">CATCH LOG</span>
+        <div id="catchList" class="catch-list"></div>
+      </div>
+      <div class="result-actions">
+        <button id="againBtn" class="btn btn-primary" type="button">Dive Again</button>
+        <button id="resultShopBtn" class="btn btn-ghost-dark" type="button">Gear Shop</button>
+        <button id="resultMenuBtn" class="btn btn-ghost-dark" type="button">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="webglError" class="hidden">
+    <div class="panel panel-compact">
+      <p class="card-kicker">SILENT TIDE</p>
+      <h2>WebGL is unavailable</h2>
+      <p class="panel-sub">This browser or device could not create a 3D context. Try enabling hardware acceleration or opening the game in a recent Chrome, Edge, Firefox or Safari.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
