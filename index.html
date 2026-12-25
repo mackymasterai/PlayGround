@@ -23,7 +23,36 @@ function drawFloat(mx,y){x.save();x.fillStyle='#d9a486';x.fillRect(mx-3,y-30,6,3
 function drawBoat(bx,y){x.save();x.translate(bx,y);x.fillStyle='#e7e2cf';x.beginPath();x.moveTo(-85,-4);x.quadraticCurveTo(-70,26,45,24);x.quadraticCurveTo(68,14,78,-7);x.closePath();x.fill();x.fillStyle='#1d3b3c';x.beginPath();x.moveTo(-55,-5);x.lineTo(-28,-42);x.lineTo(35,-42);x.lineTo(55,-5);x.closePath();x.fill();x.fillStyle='#d4dec9';x.fillRect(-38,-36,55,25);x.fillStyle='#9bb4ad';x.fillRect(-30,-31,16,13);x.fillRect(-8,-31,16,13);x.fillStyle='#c8b28c';x.fillRect(-5,-70,3,28);x.restore()}
 function drawDiveScene(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#72bec0');g.addColorStop(.25,'#277f91');g.addColorStop(.7,'#073b51');g.addColorStop(1,'#020b12');x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=.08;for(let i=0;i<14;i++){let sx=(i*173+t*13)% (W+240)-120;x.fillStyle='#bce7df';x.beginPath();x.moveTo(sx,0);x.lineTo(sx+70,0);x.lineTo(sx+160,H);x.lineTo(sx+100,H);x.fill()}x.globalAlpha=1;drawDiveRays();for(let f of fish){let fy=(f.y*H+camera*.4)%H,xp=(f.x*W+t*f.s*1.2+W*2)%W;if(fy>0&&fy<H){x.save();x.translate(xp,fy);x.scale(f.s<0?-1:1,1);x.globalAlpha=.22;x.fillStyle='#cef0e8';x.beginPath();x.ellipse(0,0,f.r*1.1,f.r*.35,0,0,Math.PI*2);x.fill();x.restore()}}drawDiver(W*.5,H*.48+Math.sin(t*1.4)*3);drawDepthScale()}
 function drawDiveRays(){x.save();x.globalAlpha=.09;x.fillStyle='#ddfff4';for(let i=0;i<6;i++){let px=(i*W/5+t*3)%W;x.beginPath();x.moveTo(px,0);x.lineTo(px+50,0);x.lineTo(px+180,H);x.lineTo(px+20,H);x.fill()}x.restore()}
-function drawDiver(px,py){x.save();x.translate(px,py);x.rotate(descentV*.05);x.fillStyle='#162628';x.beginPath();x.ellipse(-18,-2,26,16,-.2,0,Math.PI*2);x.fill();x.fillStyle='#a79b75';x.beginPath();x.arc(-40,-3,12,0,Math.PI*2);x.fill();x.fillStyle='#0b1518';x.fillRect(-49,-11,22,8);x.strokeStyle='#172326';x.lineWidth=8;x.beginPath();x.moveTo(-18,-9);x.lineTo(-55,-32);x.moveTo(-13,8);x.lineTo(-62,29);x.moveTo(-5,8);x.lineTo(35,22);x.moveTo(-8,-8);x.lineTo(35,-19);x.stroke();x.strokeStyle='#b5c4b8';x.lineWidth=3;x.beginPath();x.moveTo(-36,-13);x.lineTo(-61,-29);x.moveTo(-36,7);x.lineTo(-63,26);x.stroke();x.restore();if(Math.random()<.08)bubbles.push({x:px-55,y:py-20,r:1+Math.random()*3});for(let i=bubbles.length-1;i>=0;i--){let b=bubbles[i];b.y-=.45;b.x+=Math.sin(t*4+b.y)*.12;x.strokeStyle='rgba(220,255,255,.5)';x.beginPath();x.arc(b.x,b.y,b.r,0,Math.PI*2);x.stroke();if(b.y<-10)bubbles.splice(i,1)}}
+function drawDiver(px,py){
+ x.save();x.translate(px,py);x.rotate(descentV*.018+Math.sin(t*1.2)*.018);
+ // soft propulsion wake
+ x.save();x.globalAlpha=.09;x.fillStyle='#d9fff5';x.beginPath();x.ellipse(-18,8,82,18,.08,0,Math.PI*2);x.fill();x.restore();
+ // long freediving fins
+ x.save();x.translate(-18,25);x.rotate(-.12+Math.sin(t*1.8)*.04);x.fillStyle='#15191a';x.beginPath();x.moveTo(0,-5);x.quadraticCurveTo(-42,-10,-74,8);x.quadraticCurveTo(-48,13,-2,7);x.fill();x.restore();
+ x.save();x.translate(-12,29);x.rotate(.12-Math.sin(t*1.8)*.04);x.fillStyle='#1d2424';x.beginPath();x.moveTo(0,-5);x.quadraticCurveTo(-38,-12,-70,7);x.quadraticCurveTo(-44,13,2,7);x.fill();x.restore();
+ // legs and suit seams
+ x.strokeStyle='#11191a';x.lineWidth=10;x.lineCap='round';x.beginPath();x.moveTo(-2,4);x.lineTo(-28,18);x.moveTo(8,7);x.lineTo(-18,24);x.stroke();
+ x.strokeStyle='#283332';x.lineWidth=2;x.beginPath();x.moveTo(-8,8);x.lineTo(-22,20);x.moveTo(3,9);x.lineTo(-10,23);x.stroke();
+ // torso / 3 mm wetsuit
+ x.fillStyle='#151d1d';x.beginPath();x.ellipse(-6,-2,28,17,-.18,0,Math.PI*2);x.fill();
+ x.strokeStyle='#39423f';x.lineWidth=1.5;x.beginPath();x.moveTo(-18,-11);x.quadraticCurveTo(-2,-2,12,-10);x.moveTo(-21,5);x.quadraticCurveTo(-5,14,13,6);x.stroke();
+ x.strokeStyle='#5d6863';x.lineWidth=2;x.beginPath();x.moveTo(-27,-8);x.lineTo(-5,-2);x.stroke();
+ // arms in relaxed streamline
+ x.strokeStyle='#131919';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(12,-9);x.lineTo(43,-21);x.moveTo(7,8);x.lineTo(39,17);x.stroke();
+ x.fillStyle='#9d9277';x.beginPath();x.ellipse(44,-21,5,3,.1,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(40,17,5,3,-.1,0,Math.PI*2);x.fill();
+ // hood and face
+ x.fillStyle='#202927';x.beginPath();x.ellipse(-36,-4,16,17,-.12,0,Math.PI*2);x.fill();
+ x.fillStyle='#b09d7a';x.beginPath();x.ellipse(-43,-3,9,10,-.12,0,Math.PI*2);x.fill();
+ // low-volume low-profile mask
+ let goggle=window.activeGoggle||GOGGLES[0];
+ x.fillStyle=goggle.frame;x.beginPath();x.roundRect(-54,-13,31,17,6);x.fill();
+ x.fillStyle=goggle.lens;x.beginPath();x.roundRect(-51,-10,11,9,3);x.fill();x.beginPath();x.roundRect(-38,-10,11,9,3);x.fill();
+ x.fillStyle='rgba(220,255,248,.18)';x.beginPath();x.roundRect(-49,-9,7,3,2);x.fill();
+ x.strokeStyle='#090b0b';x.lineWidth=2.5;x.beginPath();x.moveTo(-26,-5);x.quadraticCurveTo(-18,-3,-14,-10);x.stroke();
+ x.restore();
+ if(Math.random()<.08)bubbles.push({x:px-55,y:py-20,r:1+Math.random()*3});
+ for(let i=bubbles.length-1;i>=0;i--){let b=bubbles[i];b.y-=.45;b.x+=Math.sin(t*4+b.y)*.12;x.strokeStyle='rgba(220,255,255,.5)';x.beginPath();x.arc(b.x,b.y,b.r,0,Math.PI*2);x.stroke();if(b.y<-10)bubbles.splice(i,1)}
+}
 function drawDepthScale(){x.save();x.textAlign='right';x.font='9px Arial';x.fillStyle='rgba(220,255,255,.42)';for(let d=100;d<=1000;d+=100){let y=d/1000*H-camera*.35;if(y>0&&y<H){x.fillText(d+' m',W-18,y);x.fillRect(W-58,y,40,1)}}x.restore()}
 const GOGGLES=[
 {name:'Obsidian',frame:'#090b0c',lens:'#3f4c4c',price:0},
