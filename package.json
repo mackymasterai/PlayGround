@@ -1,0 +1,31 @@
+{
+  "name": "playground",
+  "version": "1.0.0",
+  "description": "<!-- omgithub:readme:start --> ## 🚀 Build, play, and remix with OMGithub",
+  "main": "index.js",
+  "scripts": {
+    "build:web": "mkdir -p dist && cp index.html dist/index.html",
+    "sync": "npm run build:web && cap sync",
+    "android:apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "ios:sync": "npm run sync && cap sync ios",
+    "test": "echo \"No automated tests configured\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mackymasterai/PlayGround.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mackymasterai/PlayGround/issues"
+  },
+  "homepage": "https://github.com/mackymasterai/PlayGround#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  }
+}

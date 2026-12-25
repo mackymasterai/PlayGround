@@ -1,0 +1,18 @@
+{
+  "appId": "com.bluepelagic.freedive",
+  "appName": "Pelagic",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#061317"
+  },
+  "ios": {
+    "backgroundColor": "#061317",
+    "contentInset": "always",
+    "preferredContentMode": "mobile"
+  }
+}

@@ -1,0 +1,8 @@
+gradle.beforeProject { project ->
+    project.buildscript.repositories {
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+    }
+    project.repositories {
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+    }
+}
