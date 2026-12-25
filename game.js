@@ -31,10 +31,28 @@ const group = (parent=scene,x=0,y=0,z=0) => {const g=new THREE.Group();g.positio
 const box = (w,h,d,material,parent,x=0,y=0,z=0) => mesh(new THREE.BoxGeometry(w,h,d),material,parent,x,y,z);
 const sphere = (x,y,z,sx,sy,sz,material,parent=scene) => {const m=mesh(new THREE.SphereGeometry(1,16,12),material,parent,x,y,z);m.scale.set(sx,sy,sz);return m;};
 
-// Broad island silhouettes and sky, with a reflective, gently breathing surface.
+// Broad island silhouettes and sky, with a real, distance-driven swell surface.
 const sky = new THREE.Mesh(new THREE.SphereGeometry(220,32,20), new THREE.MeshBasicMaterial({color:0x84d3dc,side:THREE.BackSide})); sky.position.y=5; scene.add(sky);
-const waterMat = new THREE.Mesh(new THREE.PlaneGeometry(320,320,1,1),new THREE.MeshStandardMaterial({color:0x168ba2,transparent:true,opacity:.58,roughness:.22,metalness:.13,side:THREE.DoubleSide}));
-waterMat.rotation.x=-Math.PI/2; waterMat.position.y=0; scene.add(waterMat);
+const waterGeo = new THREE.PlaneGeometry(320,320,72,72);
+waterGeo.rotateX(-Math.PI/2);
+const waterMat = new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({color:0x168ba2,transparent:true,opacity:.66,roughness:.24,metalness:.1,side:THREE.DoubleSide}));
+waterMat.position.y=0;scene.add(waterMat);
+const waterBase=waterGeo.attributes.position.array.slice();
+const swellDirection=new THREE.Vector2(.82,.57).normalize();
+function offshoreWaveHeight(x,z,time){
+ const offshore=THREE.MathUtils.smoothstep(Math.hypot(x,z),17,78);
+ const amp=.035+offshore*.48;
+ const along=x*swellDirection.x+z*swellDirection.y;
+ const cross=-x*swellDirection.y+z*swellDirection.x;
+ return amp*(Math.sin(along*.105+time*1.05)+.34*Math.sin(along*.19-cross*.07-time*.72)+.2*Math.sin(cross*.16+time*.58));
+}
+function updateOcean(time){
+ const p=waterGeo.attributes.position;
+ for(let i=0;i<p.count;i++){const x=waterBase[i*3],z=waterBase[i*3+2];p.array[i*3+1]=offshoreWaveHeight(x,z,time);}
+ p.needsUpdate=true;waterGeo.computeVertexNormals();
+ // Surface objects follow the local swell rather than bobbing independently.
+ boat.position.y=.15+offshoreWaveHeight(boat.position.x,boat.position.z,time);
+}
 const sand = mesh(new THREE.PlaneGeometry(155,155,1,1),mats.sand,scene,0,-20,0);sand.rotation.x=-Math.PI/2;
 function island(x,z,sx,sy,sz,color=0x526b57){const g=group(scene,x,0,z);const base=mesh(new THREE.ConeGeometry(sx,sy,7),mat(color,1),g,0,sy*.38,0);base.rotation.z=.08; sphere(0,sy*.6,0,sx*.5,sy*.16,sz*.5,mat(0x526d50),g); return g;}
 island(-60,-95,28,33,25,0x566e59);island(-100,-70,15,21,18,0x63765b);island(78,-115,35,44,30,0x4b6956);island(110,-85,19,26,18,0x607557);
@@ -72,20 +90,44 @@ for(const side of [-1,1]){const tube=mesh(new THREE.CapsuleGeometry(.27,3.4,5,12
 box(1.7,.16,1.1,mats.dark,boat,0,.56,-.55);box(.45,.55,.45,mats.boatAccent,boat,0,.48,.8);
 const motor=box(.48,.9,.48,mat(0x35464b),boat,0,-.2,2);motor.rotation.x=.1;
 const oarMat=mat(0x725d45);for(const side of [-1,1]){const oar=box(.08,.06,2.5,oarMat,boat,side*1.4,.7,-.2);oar.rotation.y=side*.65;}
-// Diver model built from simple, readable equipment forms.
+// Proportioned freediver with layered neoprene, buoyancy gear and recognizable face equipment.
 const diver=group(scene,0,-.35,4);
-const torso=mesh(new THREE.CapsuleGeometry(.36,.78,5,10),mats.diverSuit,diver,0,0,0);torso.rotation.x=Math.PI/2;
+const suitDetail=mat(0x38545a,.62),seam=mat(0x9ba99a,.72),skin=mat(0xb98061,.78),finRubber=mat(0xe9864e,.46);
+const torso=mesh(new THREE.CapsuleGeometry(.34,.78,7,12),mats.diverSuit,diver,0,0,0);torso.rotation.x=Math.PI/2;
+// Chest/shoulder panels and reinforced hip section.
+sphere(0,.02,-.12,.37,.24,.48,suitDetail,diver);
+sphere(0,-.01,.42,.31,.22,.23,mats.rubber,diver);
 sphere(0,.16,-.4,.3,.3,.28,mats.orange,diver);
-const head=sphere(0,.25,-.78,.25,.26,.26,mat(0xc88d69),diver);
-const mask=sphere(0,.27,-.96,.27,.17,.1,mats.mask,diver);const glass=sphere(0,.29,-1.04,.21,.115,.04,mats.glass,diver);
-box(.1,.52,.14,mat(0xb7c6b7),diver,-.39,-.02,.2); // tank
+const head=sphere(0,.25,-.78,.235,.255,.245,skin,diver);
+// Mask skirt, broad single lens, bridge and adjustable side straps.
+const mask=sphere(0,.27,-.965,.275,.17,.105,mats.rubber,diver);
+const glass=sphere(0,.29,-1.045,.218,.112,.035,mats.glass,diver);
+box(.025,.22,.035,mats.rubber,diver,-.277,.27,-.92);box(.025,.22,.035,mats.rubber,diver,.277,.27,-.92);
+const regulator=mesh(new THREE.CylinderGeometry(.07,.07,.12,10),mat(0x293b3d,.4),diver,0,.23,-1.02);regulator.rotation.x=Math.PI/2;
+const tank=mesh(new THREE.CylinderGeometry(.15,.15,.82,12),mat(0xb7c6b7,.42,{metalness:.28}),diver,-.39,-.02,.2);tank.rotation.x=Math.PI/2;
+for(const z of [-.08,.3]){const band=mesh(new THREE.CylinderGeometry(.158,.158,.045,12),mat(0x5a6460,.5,{metalness:.45}),diver,-.39,-.02,z);band.rotation.x=Math.PI/2;}
+const valve=mesh(new THREE.CylinderGeometry(.075,.075,.16,8),mat(0xb59b63,.4,{metalness:.5}),diver,-.39,-.02,-.29);valve.rotation.x=Math.PI/2;
+const hose=mesh(new THREE.TorusGeometry(.17,.025,6,16,Math.PI),mats.rubber,diver,.32,.13,-.48);hose.rotation.set(Math.PI/2,0,.2);
 const snorkel=mesh(new THREE.CylinderGeometry(.035,.035,.48,8),mats.orange,diver,.25,.53,-.82);snorkel.rotation.z=-.12;
+const snorkelTop=mesh(new THREE.CylinderGeometry(.05,.035,.11,8),mats.orange,diver,.23,.78,-.82);snorkelTop.rotation.z=-.12;
+const arms=[],legs=[],fins=[];
+const finShape=new THREE.Shape();finShape.moveTo(-.13,0);finShape.lineTo(.13,0);finShape.lineTo(.21,.95);finShape.lineTo(.12,1.28);finShape.lineTo(-.12,1.28);finShape.lineTo(-.2,.95);finShape.closePath();
 for(const side of [-1,1]){
- const arm=mesh(new THREE.CapsuleGeometry(.11,.55,4,8),mats.diverSuit,diver,side*.39,-.05,-.34);arm.rotation.x=Math.PI/2;arm.rotation.z=side*.25;
- const leg=mesh(new THREE.CapsuleGeometry(.12,.63,4,8),mats.diverSuit,diver,side*.17,-.1,.6);leg.rotation.x=Math.PI/2;
- const fin=mesh(new THREE.BoxGeometry(.22,.08,.85),mats.orange,diver,side*.18,-.13,1.2);fin.rotation.x=-.08;
+ const shoulder=sphere(side*.31,.13,-.36,.17,.17,.2,suitDetail,diver);
+ const upper=mesh(new THREE.CapsuleGeometry(.105,.36,5,8),mats.diverSuit,diver,side*.4,.01,-.28);upper.rotation.x=Math.PI/2;upper.rotation.z=side*.16;
+ const fore=mesh(new THREE.CapsuleGeometry(.085,.34,5,8),suitDetail,diver,side*.42,-.015,-.67);fore.rotation.x=Math.PI/2;fore.rotation.z=side*.08;
+ const glove=sphere(side*.42,-.015,-.91,.105,.09,.12,mats.rubber,diver);
+ box(.22,.035,.12,mats.orange,diver,side*.4,.01,-.49);
+ arms.push({upper,fore,side});
+ const thigh=mesh(new THREE.CapsuleGeometry(.14,.42,5,9),mats.diverSuit,diver,side*.17,-.1,.49);thigh.rotation.x=Math.PI/2;
+ const calf=mesh(new THREE.CapsuleGeometry(.105,.42,5,9),suitDetail,diver,side*.17,-.1,.94);calf.rotation.x=Math.PI/2;
+ const ankle=sphere(side*.17,-.1,1.17,.12,.11,.14,mats.rubber,diver);
+ const fin=mesh(new THREE.ShapeGeometry(finShape),finRubber,diver,side*.17,-.14,1.22);
+ fin.rotation.x=Math.PI/2;fin.scale.set(.9,1,.22);
+ box(.31,.055,.2,mats.rubber,diver,side*.17,-.15,1.31);
+ legs.push({thigh,calf,side});fins.push(fin);
 }
-const gun=group(diver,0,.04,-1.1);box(.13,.13,1.12,mat(0x263b3c),gun,0,0,-.28);box(.28,.12,.22,mat(0xb78d50),gun,0,-.03,.03);const spearLine=mesh(new THREE.CylinderGeometry(.012,.012,1,5),mat(0xc7e3d5),gun,0,0,-.9);spearLine.rotation.x=Math.PI/2;
+const gun=group(diver,0,.04,-1.1);box(.13,.13,1.12,mat(0x263b3c),gun,0,0,-.28);box(.28,.12,.22,mat(0xb78d50),gun,0,-.03,.03);const muzzle=mesh(new THREE.CylinderGeometry(.075,.075,.16,8),mats.rubber,gun,0,0,-.88);muzzle.rotation.x=Math.PI/2;const spearLine=mesh(new THREE.CylinderGeometry(.012,.012,1,5),mat(0xc7e3d5),gun,0,0,-.9);spearLine.rotation.x=Math.PI/2;
 
 const species=[
  {name:'YELLOWTAIL',color:0xb9a958,belly:0xd7c99b,scale:.73,speed:1.25,value:36,depth:8,weight:1.2},
@@ -190,14 +232,18 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  }
  // Follow camera with damped movement; beneath the surface the look distance tightens.
  const forward=new THREE.Vector3(Math.sin(state.yaw),0,-Math.cos(state.yaw));const focus=state.diving?diver.position:boat.position;
- let desired;if(state.diving){desired=focus.clone().addScaledVector(forward,-(state.aiming?3.5:6.3));desired.y+=state.aiming?1.05:2.25;desired.y+=state.pitch*2.4;desired.x+=Math.cos(state.yaw)*.8;}
+ let desired;if(state.diving){desired=focus.clone().addScaledVector(forward,-(state.aiming?3.5:5.2));desired.y+=state.aiming?.15:.42;desired.y+=state.pitch*2.4;desired.x+=Math.cos(state.yaw)*(state.aiming?1.2:2.4);}
  else{desired=focus.clone().add(new THREE.Vector3(Math.sin(state.yaw)*-7,3.4,Math.cos(state.yaw)*7));}
  camera.position.lerp(desired,1-Math.exp(-dt*3.4));const look=focus.clone().addScaledVector(forward,3);look.y+=state.diving?.15:1.1;camera.lookAt(look);
  const depth=Math.max(0,-diver.position.y);if(state.diving){const deep=THREE.MathUtils.clamp(depth/24,0,1);scene.fog.color.setRGB(.04+deep*.015,.34-deep*.18,.48-deep*.16);scene.fog.density=.012+deep*.018;renderer.toneMappingExposure=1.06-deep*.28;}
  else{scene.fog.color.set(0x70b9c8);scene.fog.density=.0019;renderer.toneMappingExposure=1.04;}
  shafts.forEach((s,i)=>{s.material.opacity=state.diving?.03:0;s.position.x=-28+i*10+Math.sin(state.time*.18+i)*1.5;});ripples.forEach(r=>{r.userData.phase+=dt*.23;const k=.8+((r.userData.phase)%1)*1.4;r.scale.setScalar(k);r.material.opacity=.32*(1-(k-.8)/1.4);});
  bubbles.forEach(b=>{b.visible=state.diving;if(b.visible){b.position.y+=b.userData.speed*dt;if(b.position.y>0)b.position.y=-18;b.position.x=diver.position.x+Math.sin(state.time+b.userData.phase)*.5;b.position.z=diver.position.z+Math.cos(state.time*.7+b.userData.phase)*.5;}});
- waterMat.position.y=.02+Math.sin(state.time*.7)*.035;if(state.started){updateHud();drawMap();}
+ updateOcean(state.time);
+ const kick=state.diving&&Math.hypot(state.moveX,state.moveY)>.18?.16:0;
+ legs.forEach(({thigh,calf},i)=>{const phase=state.time*5+i*Math.PI;thigh.rotation.x=Math.PI/2+Math.sin(phase)*kick;calf.rotation.x=Math.PI/2+Math.max(0,Math.sin(phase-.6))*kick*.8;fins[i].rotation.x=Math.PI/2+Math.sin(phase-.6)*kick*1.5;});
+ arms.forEach(({upper,fore},i)=>{const stroke=state.diving&&Math.hypot(state.moveX,state.moveY)>.25?.09:0;upper.rotation.x=Math.PI/2+Math.sin(state.time*3+i*Math.PI)*stroke;fore.rotation.x=Math.PI/2-Math.sin(state.time*3+i*Math.PI)*stroke*.7;});
+ if(state.started){updateHud();drawMap();}
  renderer.render(scene,camera);
 }
 animate();
