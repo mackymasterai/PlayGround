@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071e2d" />
+  <title>Bluewake — Freedive the Wild</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <div id="viewport" aria-label="Bluewake 3D ocean"></div>
+    <div class="vignette"></div>
+    <div class="water-overlay"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">◉</span><span>BLUEWAKE</span><i>WILD COAST</i></div>
+      <div class="location"><span class="live-dot"></span><div><b>PELAGIC SANCTUARY</b><small id="zone-label">SURFACE · 0 M</small></div></div>
+      <div class="top-right"><div class="weather"><span>☀</span><div><b>CALM</b><small>SEA STATE 1</small></div></div><button class="icon-btn" id="sound-btn" aria-label="Toggle sound">♫</button><button class="icon-btn" id="pause-btn" aria-label="Pause">Ⅱ</button></div>
+    </header>
+    <section class="left-stack">
+      <div class="stat-card breath-card"><div class="card-heading"><span>BREATH</span><b id="breath-number">100<span>%</span></b></div><div class="meter"><i id="breath-fill"></i></div><small id="breath-note">CALM · READY TO DIVE</small></div>
+      <div class="stat-card depth-card"><div class="depth-read"><strong id="depth-number">00</strong><span>M</span></div><small>DEPTH</small><div class="depth-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="compass"><span>N</span><div class="compass-line"></div><b id="heading">N 000°</b></div>
+    </section>
+    <section class="right-stack">
+      <div class="cash-pill"><span class="coin">$</span><div><small>WALLET</small><b id="money">₡ 240</b></div><button id="shop-open" aria-label="Open outfitter">＋</button></div>
+      <div class="bag-card"><div class="bag-icon">♧</div><div><small>CATCH BAG</small><b id="bag-count">EMPTY <span>0 / 5</span></b></div><span class="bag-dot"></span></div>
+      <div class="minimap-card"><div class="map-label">FIELD MAP <span>● LIVE</span></div><canvas id="minimap" width="176" height="154"></canvas><div class="map-footer"><span>◉ YOU</span><span>⌂ BOAT</span><span>⌖ REEF</span></div></div>
+    </section>
+    <div class="reticle" id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
+    <div class="hint" id="hint"><span class="hint-dot"></span><span>Welcome aboard, diver. The reef is alive below.</span></div>
+    <div class="target-card" id="target-card"><span class="target-icon">⌖</span><div><b id="target-name">YELLOWTAIL</b><small id="target-distance">2.4 M · 1.2 KG</small></div><span class="target-value" id="target-value">₡ 36</span></div>
+    <div class="hook-card" id="hook-card"><div class="hook-top"><span>LINE TENSION</span><b id="tension-label">STEADY</b></div><div class="meter tension-meter"><i id="tension-fill"></i></div><small>HOLD REEL IN THE GREEN</small></div>
+    <div class="bottom-info"><span class="key-help">DRAG TO LOOK <i>·</i> LEFT STICK TO SWIM</span><span id="status-label">INFLATABLE · READY</span></div>
+    <div class="controls" id="controls">
+      <div class="joystick-wrap"><div class="joystick-base" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div><span>MOVE</span></div>
+      <div class="action-row">
+        <button class="action-btn dive-btn" id="dive-btn"><span class="btn-symbol">↓</span><b>DIVE</b></button>
+        <button class="action-btn surface-btn" id="surface-btn"><span class="btn-symbol">↑</span><b>SURFACE</b></button>
+        <button class="action-btn aim-btn" id="aim-btn"><span class="btn-symbol">⌖</span><b>AIM</b></button>
+        <button class="action-btn shoot-btn" id="shoot-btn"><span class="btn-symbol">➤</span><b>SHOOT</b></button>
+        <button class="action-btn reel-btn" id="reel-btn"><span class="btn-symbol">⟳</span><b>REEL</b></button>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="modal-layer" id="start-screen">
+      <div class="start-panel">
+        <div class="eyebrow"><span></span> A WILD COAST EXPEDITION</div>
+        <h1>Find your<br><em>blue.</em></h1>
+        <p>Slip beneath the surface. Read the current.<br>Bring home only what the sea can spare.</p>
+        <div class="start-meta"><div><span>01</span><b>OPEN WATER</b><small>One untamed reef</small></div><div><span>03</span><b>REEF SPECIES</b><small>Every dive is different</small></div></div>
+        <button class="primary-btn" id="start-btn">BEGIN EXPEDITION <span>↗</span></button>
+        <div class="start-foot"><span>◉</span> BEST EXPERIENCED WITH SOUND OFF & WONDER ON</div>
+      </div>
+      <div class="start-note"><span>FIELD NOTE 001</span><br>Depth changes everything.<br><b>Take only a clean shot.</b></div>
+    </div>
+    <div class="modal-layer hidden" id="shop-modal"><div class="shop-panel"><button class="close-btn" id="shop-close">×</button><div class="eyebrow"><span></span> PELAGIC OUTFITTERS</div><h2>Gear for the<br><em>long way down.</em></h2><p class="shop-intro">Trade your catch for better days on the water.</p><div class="shop-items" id="shop-items"></div><div class="shop-footer"><span>YOUR WALLET</span><b id="shop-money">₡ 240</b></div></div></div>
+    <div class="modal-layer hidden" id="pause-modal"><div class="pause-panel"><div class="eyebrow"><span></span> SURFACE INTERVAL</div><h2>Take a<br><em>breath.</em></h2><p>Your expedition is waiting right where you left it.</p><button class="primary-btn" id="resume-btn">BACK TO THE WATER <span>↗</span></button><button class="sell-btn" id="sell-btn">SELL CATCH AT BOAT <span>→</span></button></div></div>
+    <div class="modal-layer hidden" id="sell-modal"><div class="pause-panel sell-panel"><button class="close-btn" id="sell-close">×</button><div class="eyebrow"><span></span> BOAT · CATCH RECEIVED</div><h2>A good day<br><em>out there.</em></h2><p id="sell-copy">Your catch has been sold at the dock.</p><div class="sale-total" id="sale-total">+ ₡ 0</div><button class="primary-btn" id="sell-done">BACK TO THE WATER <span>↗</span></button></div></div>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
