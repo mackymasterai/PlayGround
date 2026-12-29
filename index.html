@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d6ff4f'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='48'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+  <title>Bomb Relay — pass it on</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Bomb Relay home"><span class="brand-mark">✳</span><span>BOMB<span class="brand-light">RELAY</span></span></a>
+      <div class="top-tag"><span class="live-dot"></span> PARTY MODE <span class="tag-divider">/</span> 6 PLAYERS</div>
+      <button class="icon-button sound-toggle" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
+    </header>
+
+    <section class="game-layout">
+      <div class="arena-column">
+        <div class="arena-frame" id="arenaFrame">
+          <canvas id="gameCanvas" aria-label="Bomb Relay arena game"></canvas>
+          <div class="arena-vignette"></div>
+          <div class="hud-top">
+            <div class="round-pill"><span class="round-icon">◈</span><span id="roundLabel">ROUND 01</span></div>
+            <div class="timer-wrap" id="timerWrap"><span class="timer-caption">FUSE</span><strong id="timerText">20.0</strong><span class="timer-unit">SEC</span></div>
+            <div class="alive-pill"><span class="alive-pips" id="alivePips"></span><span id="aliveText">6 IN</span></div>
+          </div>
+          <div class="center-message" id="centerMessage" aria-live="polite"></div>
+          <div class="bottom-callout" id="bottomCallout"><span class="keycap">SPACE</span> PASS THE BOMB <span class="callout-dot">·</span> <span class="keycap">WASD</span> MOVE</div>
+          <div class="countdown-overlay" id="countdownOverlay" hidden><span>GET READY</span><strong id="countdownNumber">3</strong></div>
+          <div class="result-overlay" id="resultOverlay" hidden>
+            <div class="result-kicker" id="resultKicker">ROUND CLEAR</div>
+            <h2 id="resultTitle">Still standing.</h2>
+            <p id="resultText">You outlasted the fuse.</p>
+            <button class="primary-button" id="resultButton">NEXT ROUND <span>→</span></button>
+          </div>
+          <div class="start-overlay" id="startOverlay">
+            <div class="start-card">
+              <div class="eyebrow"><span class="live-dot"></span> ONE VERY HOT POTATO</div>
+              <h1>Don't<br><span>hold the</span> <em>bomb.</em></h1>
+              <p>Keep it moving. Be the last one in the ring when the fuse runs out.</p>
+              <button class="primary-button" id="startButton">JUMP IN <span>→</span></button>
+              <div class="start-foot"><span>6 PLAYERS</span><i></i><span>1 WINNER</span><i></i><span>ZERO CHILL</span></div>
+            </div>
+            <div class="start-stamp">PASS<br>OR<br>POP</div>
+          </div>
+          <div class="mobile-controls" id="mobileControls">
+            <div class="dpad" aria-label="Movement controls">
+              <button data-dir="up" aria-label="Move up">▲</button>
+              <button data-dir="left" aria-label="Move left">◀</button>
+              <button data-dir="down" aria-label="Move down">▼</button>
+              <button data-dir="right" aria-label="Move right">▶</button>
+            </div>
+            <button class="mobile-pass" id="mobilePass"><span>PASS</span><small>↗</small></button>
+          </div>
+        </div>
+        <div class="under-arena"><span><b class="status-light"></b><span id="statusText">WAITING FOR PLAYERS</span></span><span class="arena-coords">ARENA 01 <i>•</i> THE HOT SEAT</span></div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-heading"><div><span class="section-overline">THE LINEUP</span><h2>Who's still in?</h2></div><span class="player-count" id="playerCount">06</span></div>
+        <div class="roster" id="roster"></div>
+        <div class="side-divider"></div>
+        <div class="howto-head"><span class="section-overline">QUICK BRIEF</span><span class="howto-icon">↗</span></div>
+        <div class="tip-row"><span class="tip-number">01</span><span><b>MOVE</b><small>WASD or arrow keys</small></span></div>
+        <div class="tip-row"><span class="tip-number">02</span><span><b>PASS</b><small>Space near another player</small></span></div>
+        <div class="tip-row"><span class="tip-number">03</span><span><b>DON'T BLINK</b><small>The fuse picks its own time</small></span></div>
+        <div class="panel-footer"><span class="footer-spark">✳</span><span>NO HIDING. NO MERCY.<br><b>JUST PASS IT ON.</b></span></div>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>GOOD LUCK OUT THERE.</span><span>MADE FOR PEOPLE WHO CAN'T SIT STILL <b>✳</b></span><span>V 1.0.4</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
